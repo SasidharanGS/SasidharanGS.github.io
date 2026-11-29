@@ -172,7 +172,10 @@ A 5-step scale: **8 / 16 / 32 / 64 / 128px** (`--space-xs…xl`).
     only, and never sits on a card at rest.
 - **Motion is almost nothing.** Exactly three kinds: (1) `color 0.2s ease` on
   interactive elements, (2) the hover wash's opacity fade-in, and (3) any one
-  signature canvas/typographic moment a product chooses to add. **No** scroll-triggered reveals, scroll-jacking,
+  signature canvas/typographic moment a product chooses to add. That moment may
+  appear once more as a **closing echo**: the same engine, at most 20% of its
+  size, with a short sign-off (e.g. a footer). Never a third instance, and never
+  a different effect. **No** scroll-triggered reveals, scroll-jacking,
   bounces, slide-ins, or infinite loops. Respect `prefers-reduced-motion`.
 - **Hover/press:** links and buttons go `--muted` → `--fg` (or `--accent`) —
   *only color animates.* No underlines, no background swaps (the card wash above
