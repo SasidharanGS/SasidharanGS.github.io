@@ -266,18 +266,8 @@ section + section { border-top: var(--border-width) solid var(--accent); }
 .timeline__now   { left: calc((var(--at) + 0.5) / var(--total) * 100%); }
 .timeline__now   { --at: var(--now); }
 
-.timeline__lane-label {
-  position: absolute;
-  left: 0;
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  color: var(--muted);
-}
-.timeline__lane-label--world { top: 0; }
-.timeline__lane-label--me    { top: calc(var(--rows) * var(--row-h) + 2.5rem + 34px + 8px); }
-
 /* world lane — pins */
-.timeline__world { position: relative; height: calc(var(--rows) * var(--row-h) + 2.5rem); }
+.timeline__world { position: relative; height: calc(var(--rows) * var(--row-h) + 1.25rem); }
 .timeline__pin {
   position: absolute;
   bottom: 0;
