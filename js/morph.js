@@ -96,13 +96,20 @@
   var cachedRect   = null;
   var cachedFg     = '';
   var cachedAccent = '';
+  var cachedRest   = 0.4;   // resting glyph opacity, from --morph-rest-alpha
   var fontStr      = '';
 
   function randChar()       { return CHARS[Math.floor(Math.random() * CHARS.length)]; }
   function randAccentChar() { return ACCENT_CHARS[Math.floor(Math.random() * ACCENT_CHARS.length)]; }
 
+  // fg and the resting opacity are theme-dependent, so they're re-read together
+  // whenever the theme changes (cachedFg is cleared).
   function getFg() {
-    if (!cachedFg) cachedFg = getComputedStyle(document.documentElement).getPropertyValue('--fg').trim() || '#181818';
+    if (!cachedFg) {
+      var cs = getComputedStyle(document.documentElement);
+      cachedFg   = cs.getPropertyValue('--fg').trim() || '#181818';
+      cachedRest = parseFloat(cs.getPropertyValue('--morph-rest-alpha')) || 0.4;
+    }
     return cachedFg;
   }
 
@@ -200,7 +207,7 @@
     var half = canvas._cell / 2;
     var dx = cell.x + half - mx;
     var dy = cell.y + half - my;
-    return (dx * dx + dy * dy) < r * r ? 1.0 : 0.4;
+    return (dx * dx + dy * dy) < r * r ? 1.0 : cachedRest;
   }
 
   function draw() {
