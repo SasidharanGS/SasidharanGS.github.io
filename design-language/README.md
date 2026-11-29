@@ -198,6 +198,8 @@ All framework-agnostic CSS classes in `minimal_text.css`. State via native attri
 | **Button** | `.mt-btn`, `.mt-btn--solid`, `.mt-btn--plain` | ghost (hairline, muted→fg) is default; `--solid` is the one accent fill (primary action); `--plain` is a text link. |
 | **Field** | `.mt-field`, `.mt-input`, `.mt-input--box`, `.mt-select` | borderless with a single bottom hairline; `--box` for a framed input. Lowercase `.mt-label`. |
 | **Card** | `.mt-card`, `.mt-card--rule` | hairline box, square, no shadow; `--rule` makes the “card” just a top hairline. |
+| **Hover wash** | `.mt-wash` | add to a card: on hover/focus its top hairline turns accent and a faint accent tint fades down from it (§7). |
+| **Timeline** | pattern (see `css/site.css` `.timeline`, `js/timeline.js`) | two lanes on one horizontal month axis (1px `--fg` rule, year ticks). **World** lane above: context events as hairline pins with 5px square nodes, labels staggered into rows and masked with `--bg` so pins never cross text; key events in `--fg`, the rest `--muted`. **Me** lane below: 2px spans per stage, hollow 9px square for a point in time, dashed `--muted` when a date is unknown (never invent one). Only *now* is accent: a dashed accent marker and the current span. Static markup; the script only keeps "now" current. Scrolls sideways below its 900px minimum width. |
 | **Pill / Chip** | `.mt-pill`, `.mt-chip` | the only 3px-radius elements. `.mt-chip[data-active]` → accent fill (selectable filters). |
 | **Segmented** | `.mt-segmented` + `<button>` | day/week/month, theme. Active button `aria-pressed="true"` → accent. |
 | **Switch** | `.mt-switch` | square-track toggle; `aria-pressed="true"` / `.is-on` → accent. |

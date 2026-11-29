@@ -244,49 +244,178 @@ section + section { border-top: var(--border-width) solid var(--accent); }
 }
 .project-card__links a:hover { color: var(--fg); }
 
-/* ---- Experience ------------------------------------------------------------ */
-.experience__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  max-width: var(--measure);
+/* ---- Experience: two-lane timeline -------------------------------------------
+   A horizontal month axis (2020 → now). Above it, the "world" lane: computing
+   milestones as pins, staggered into rows (--row) so labels never collide.
+   Below it, the "me" lane: spans for each stage. Positions are month indexes
+   from jan 2020 (--at / --from / --to) over --total months; js/timeline.js
+   keeps --now and --total current. Only "now" and the current role are accent.
+   ≤ 900px of room: the canvas keeps its width and scrolls sideways. */
+.timeline {
+  --row-h: 26px;
+  --me-row-h: 72px;
+  overflow-x: auto;
+  padding-bottom: var(--space-sm);
 }
+.timeline__canvas { position: relative; min-width: 900px; }
+.timeline ol { list-style: none; margin: 0; padding: 0; }
 
-.exp-item {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-sm);
-  align-items: start;
-  padding-bottom: var(--space-md);
-  border-bottom: var(--border-width) solid var(--rule);
-}
+/* x-position helpers */
+.timeline__pin,
+.timeline__point,
+.timeline__now   { left: calc((var(--at) + 0.5) / var(--total) * 100%); }
+.timeline__now   { --at: var(--now); }
 
-.exp-item__role { font-size: var(--text-md); font-weight: var(--weight-regular); }
-.exp-item__company {
-  margin-top: 2px;
-  font-size: var(--text-base);
-  font-weight: var(--weight-light);
-  color: var(--muted);
-}
-.exp-item__dates {
+/* world lane — pins */
+.timeline__world { position: relative; height: calc(var(--rows) * var(--row-h) + 1.25rem); }
+.timeline__pin {
+  position: absolute;
+  bottom: 0;
+  height: calc(14px + var(--row) * var(--row-h));
+  width: 0;
+  border-left: var(--border-width) solid var(--rule);
+  padding-left: 6px;
   font-size: var(--text-2xs);
-  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-snug);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: var(--transition);
+}
+.timeline__pin::after {        /* the square node on the axis */
+  content: "";
+  position: absolute;
+  left: -3px;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+}
+.timeline__pin > span:last-child {  /* the label masks any pin line behind it */
+  position: relative;
+  z-index: 1;
+  padding-right: 4px;
+  background: var(--bg);
+}
+.timeline__pin--key { color: var(--fg); }
+.timeline__pin:hover { color: var(--fg); }
+
+/* axis */
+.timeline__axis {
+  position: relative;
+  height: 34px;
+  border-top: var(--border-width) solid var(--fg);
+}
+.timeline__year {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) / var(--total) * 100%);
+  width: calc(12 / var(--total) * 100%);
+  padding-top: 8px;
+  text-align: center;
+  font-size: var(--text-2xs);
   letter-spacing: var(--tracking-wide);
   color: var(--muted);
+}
+.timeline__year::before {      /* tick at the start of each year */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: var(--border-width);
+  height: 7px;
+  background: var(--fg);
+}
+
+/* me lane — spans and points */
+.timeline__me { position: relative; height: calc(2 * var(--me-row-h) + 2rem); }
+.timeline__span {
+  position: absolute;
+  top: calc(14px + var(--row) * var(--me-row-h));
+  left: calc(var(--from) / var(--total) * 100%);
+  width: calc((var(--to) - var(--from) + 1) / var(--total) * 100%);
+  border-top: 2px solid var(--fg);
+}
+/* start date not given: drawn dashed + muted rather than implying one */
+.timeline__span--open { border-top: 2px dashed var(--muted); }
+.timeline__span--current { border-top-color: var(--accent); }
+
+.timeline__label {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   white-space: nowrap;
 }
-.exp-item__highlights {
-  margin-top: var(--space-sm);
+.timeline__label--end { left: auto; right: 0; text-align: right; }
+
+.timeline__point { position: absolute; top: 9px; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; padding-top: 15px; transform: translateX(-4px); }
+.timeline__point::before {     /* hollow square node */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border: var(--border-width) solid var(--muted);
+  background: var(--bg);
+}
+
+.timeline__role  { font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.timeline__org   { font-size: var(--text-2xs); font-weight: var(--weight-light); color: var(--muted); }
+.timeline__dates { font-size: var(--text-2xs); font-weight: var(--weight-light); letter-spacing: var(--tracking-wide); color: var(--muted); }
+.timeline__span--current .timeline__role,
+.timeline__span--current .timeline__dates { color: var(--accent); }
+
+/* now marker */
+.timeline__now {
+  position: absolute;
+  top: 0;
+  bottom: 34px;
+  border-left: var(--border-width) dashed var(--accent);
+}
+.timeline__now span {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--accent);
+}
+
+/* what the current role involves — below the chart */
+.timeline__caption {
+  margin: var(--space-md) 0 var(--space-xs);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+.timeline__highlights {
+  max-width: var(--measure);
+  margin: 0;
   padding-left: 1.1em;
+  list-style: disc;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.exp-item__highlights li {
+.timeline__highlights li {
   font-size: var(--text-sm);
   font-weight: var(--weight-light);
   line-height: var(--leading-snug);
   color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ---- Blog: daily (left) / weekly (right) layout ---------------------------- */
