@@ -310,7 +310,7 @@
   // ---- instances -------------------------------------------------------------
   var heroEl = document.querySelector('.hero__text');
   var heroCanvas = heroEl && createMorph(heroEl, {
-    sentence:    'software is IDEAS.\nideas should be FREE,\nfor a BETTER world.',
+    sentence:    'software is but IDEAS.\nideas should be FREE,\nfor a BETTER world.',
     accentWords: ['IDEAS', 'FREE', 'BETTER'],
     redRatio:    1 / 3
   });
