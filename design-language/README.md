@@ -198,6 +198,8 @@ All framework-agnostic CSS classes in `minimal_text.css`. State via native attri
 | **Button** | `.mt-btn`, `.mt-btn--solid`, `.mt-btn--plain` | ghost (hairline, muted→fg) is default; `--solid` is the one accent fill (primary action); `--plain` is a text link. |
 | **Field** | `.mt-field`, `.mt-input`, `.mt-input--box`, `.mt-select` | borderless with a single bottom hairline; `--box` for a framed input. Lowercase `.mt-label`. |
 | **Card** | `.mt-card`, `.mt-card--rule` | hairline box, square, no shadow; `--rule` makes the “card” just a top hairline. |
+| **Hover wash** | `.mt-wash` | add to a card: on hover/focus its top hairline turns accent and a faint accent tint fades down from it (§7). |
+| **Timeline** | pattern (see `css/site.css` `.timeline`) | a vertical list, newest first: hairline spine segments between hollow 9px square nodes (`--muted` border, `--bg` fill). Only the *current* entry is accent (filled node + accent dates), because "current" is an active state. Dates right-aligned on desktop, above the title ≤640. |
 | **Pill / Chip** | `.mt-pill`, `.mt-chip` | the only 3px-radius elements. `.mt-chip[data-active]` → accent fill (selectable filters). |
 | **Segmented** | `.mt-segmented` + `<button>` | day/week/month, theme. Active button `aria-pressed="true"` → accent. |
 | **Switch** | `.mt-switch` | square-track toggle; `aria-pressed="true"` / `.is-on` → accent. |

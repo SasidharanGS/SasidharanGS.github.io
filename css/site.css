@@ -244,49 +244,91 @@ section + section { border-top: var(--border-width) solid var(--accent); }
 }
 .project-card__links a:hover { color: var(--fg); }
 
-/* ---- Experience ------------------------------------------------------------ */
-.experience__list {
+/* ---- Experience: timeline ---------------------------------------------------
+   One hairline spine, square nodes on it. Newest first. Only the current entry
+   uses the accent (a filled node), since "current" is an active state. */
+.timeline {
+  --node: 9px;
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-md);
+  max-width: var(--measure);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  max-width: var(--measure);
 }
-
-.exp-item {
+.timeline__item {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--space-sm);
   align-items: start;
-  padding-bottom: var(--space-md);
-  border-bottom: var(--border-width) solid var(--rule);
+}
+/* the node — a hollow square on the spine */
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-md));
+  top: 0.3em;
+  width: var(--node);
+  height: var(--node);
+  box-sizing: border-box;
+  background: var(--bg);
+  border: var(--border-width) solid var(--muted);
+}
+/* the spine — a hairline segment from each node down to the next one */
+.timeline__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-md) + var(--node) / 2);
+  top: calc(0.3em + var(--node));
+  bottom: calc(-1 * var(--space-md) - 0.3em);
+  width: var(--border-width);
+  background: var(--rule);
+}
+.timeline__item--current::before {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-.exp-item__role { font-size: var(--text-md); font-weight: var(--weight-regular); }
-.exp-item__company {
+.timeline__role {
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-snug);
+}
+.timeline__org {
   margin-top: 2px;
   font-size: var(--text-base);
   font-weight: var(--weight-light);
   color: var(--muted);
 }
-.exp-item__dates {
+.timeline__dates {
   font-size: var(--text-2xs);
   font-weight: var(--weight-light);
   letter-spacing: var(--tracking-wide);
+  line-height: 2;
   color: var(--muted);
   white-space: nowrap;
 }
-.exp-item__highlights {
+.timeline__item--current .timeline__dates { color: var(--accent); }
+.timeline__highlights {
+  list-style: disc;
   margin-top: var(--space-sm);
   padding-left: 1.1em;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.exp-item__highlights li {
+.timeline__highlights li {
   font-size: var(--text-sm);
   font-weight: var(--weight-light);
   line-height: var(--leading-snug);
   color: var(--muted);
+}
+@media (max-width: 640px) {
+  .timeline__item { grid-template-columns: 1fr; gap: 2px; }
+  .timeline__dates { grid-row: 1; }
 }
 
 /* ---- Blog: daily (left) / weekly (right) layout ---------------------------- */
