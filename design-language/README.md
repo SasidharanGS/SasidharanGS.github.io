@@ -20,7 +20,7 @@ a typeface. Rename it freely (see §11).
    comes from *size + letter-spacing + whitespace* — never from weight extremes,
    color, boxes, or ornament.
 3. **Whitespace is active, not empty.** It creates the breathing room and the
-   hierarchy. The 8rem section rhythm is structural, not padding you can trim.
+   hierarchy. The 5.6rem section rhythm is structural, not padding you can trim.
 
 Everything below is an application of these three.
 
@@ -121,13 +121,17 @@ contribution grids, timelines, bars, donuts, heatmaps all draw from `--ink-*`.
 
 - **Scale** (`rem`, so the whole system scales with the root): `--text-2xs .65`
   · `xs .7` · `sm .75` · `base .8` · `md .85` · `lg .95` · `xl 1.05` · `2xl 1.4`
-  · `display clamp(1.6rem,4vw,2.9rem)`. Small sizes are intentional.
+  · `heading clamp(1.5rem,2.6vw,2.1rem)` · `display clamp(1.6rem,4vw,2.9rem)`.
+  Small sizes are intentional.
+- **Section headings** use `.mt-heading`: a large Inter *Light* heading in `--fg`,
+  lowercase, tight tracking. Prominence comes from size, not weight or colour.
+  The tiny tracked `.mt-label` remains for sub-labels inside a section.
 - **Tracking** — wide tracking on small labels buys presence without size:
   `tight -.02em` (display) · `name .02em` · `snug .05em` (pills) · `wide .1em`
   (dates/links) · `wider .15em` · `nav .2em` · `label .25em` (section labels).
 - **Leading**: `tight 1.2 · snug 1.5 · normal 1.6 · relaxed 1.7 · loose 1.75`.
 - **Measure**: prose is capped at `--measure` (560px). **Never set text full-width.**
-- Helpers: `.mt-display`, `.mt-title`, `.mt-label`, `.mt-eyebrow`, `.mt-prose`,
+- Helpers: `.mt-display`, `.mt-title`, `.mt-heading`, `.mt-label`, `.mt-eyebrow`, `.mt-prose`,
   `.mt-mono` (technical readouts only), `.mt-em` (the one emphasis), `.mt-measure`.
 
 ---
@@ -136,8 +140,10 @@ contribution grids, timelines, bars, donuts, heatmaps all draw from `--ink-*`.
 
 A 5-step scale: **8 / 16 / 32 / 64 / 128px** (`--space-xs…xl`).
 
-- **`--space-xl` (8rem) is the signature** — vertical section rhythm. *Never
-  reduce it on desktop.* (`.mt-section` applies it; it relaxes to 4rem only ≤640.)
+- **`--space-section` (5.6rem) is the signature** — vertical section rhythm
+  (the original 8rem, tightened by 30% so sections don't drift apart). *Don't
+  reduce it further on desktop.* `.mt-section` applies it; it relaxes to
+  `--space-section-compact` (2.8rem) only ≤640.
 - Sections are separated by a single 1px `--rule` hairline (`.mt-rule`).
 - **Layout model:** a fixed left sidebar (`--sidebar-w`) + a `1fr` content
   column on desktop; a sticky top bar (`--topbar-h`) where needed; optional right
@@ -158,12 +164,19 @@ A 5-step scale: **8 / 16 / 32 / 64 / 128px** (`--space-xs…xl`).
 - **No gradients. No `rgba()` overlays. No blur / `backdrop-filter`.** (This is
   why mobile sheets are *opaque* with a *transparent* tap-catcher, not a dimming
   scrim.)
-- **Motion is almost nothing.** Exactly two kinds: (1) `color 0.2s ease` on
-  interactive elements, and (2) any one signature canvas/typographic moment a
-  product chooses to add. **No** scroll-triggered reveals, scroll-jacking,
+  - **The one exception: the card hover wash (`.mt-wash`).** On hover/focus a
+    card's top hairline turns accent and a faint accent tint fades down from it
+    to nothing, masked out at both sides, so no rectangle ever shows. Because it
+    marks the hovered/focused card, the accent stays functional. It's tokenised
+    (`--wash-strength`, mixed with `color-mix`, never `rgba()`), is feedback
+    only, and never sits on a card at rest.
+- **Motion is almost nothing.** Exactly three kinds: (1) `color 0.2s ease` on
+  interactive elements, (2) the hover wash's opacity fade-in, and (3) any one
+  signature canvas/typographic moment a product chooses to add. **No** scroll-triggered reveals, scroll-jacking,
   bounces, slide-ins, or infinite loops. Respect `prefers-reduced-motion`.
 - **Hover/press:** links and buttons go `--muted` → `--fg` (or `--accent`) —
-  *only color animates.* No underlines, no background swaps, no scale/press.
+  *only color animates.* No underlines, no background swaps (the card wash above
+  is the only exception), no scale/press.
 - **Almost no iconography.** No icon font, no SVG icon set, no PNG icons. The only
   icons allowed are **custom thin-line inline `<svg>`**: `viewBox="0 0 24 24"`,
   `fill:none`, `stroke:currentColor`, **stroke-width 1.5–1.8**, round caps, sized
@@ -260,7 +273,7 @@ The mobile patterns split by context. **Don't mix them.**
 - ✗ `border-radius` (except the 3px pill)
 - ✗ `font-weight: 700`+ / bold
 - ✗ `text-transform: uppercase` (lowercase lives in the content)
-- ✗ gradients, `rgba()` overlays, blur / glassmorphism
+- ✗ gradients (except the one card hover wash), `rgba()` overlays, blur / glassmorphism
 - ✗ scroll-triggered animation / scroll-jacking / bounces / loops
 - ✗ emoji, icon fonts, decorative glyphs
 - ✗ framework UI libraries / utility-class soup

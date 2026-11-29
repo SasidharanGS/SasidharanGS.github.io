@@ -18,7 +18,6 @@
       <a href="#about">about</a>
       <a href="#projects">projects</a>
       <a href="#experience">experience</a>
-      <a href="#contact">contact</a>
       <div class="nav-sep"></div>
       <a href="blog/index.html">blog</a>
     </nav>
@@ -41,9 +40,6 @@
       <a href="#experience" aria-label="experience">
         <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
       </a>
-      <a href="#contact" aria-label="contact">
-        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 4 10 9 10-9"/></svg>
-      </a>
     </div>
     <a href="blog/index.html" class="mobile-nav__blog-link">blog</a>
     <div class="mobile-nav__group">
@@ -64,19 +60,44 @@
       <h1 class="hero__text" aria-label="software is ideas. ideas should be free, for a better world."></h1>
     </section>
     <section id="about">
-      <span class="section__label">about</span>
-      <p class="about__bio">
-        i'm sasidharan — a software engineer who believes software is ideas made real.
-        i care about building things that are fast, clear, and open.
-        when i'm not writing code, i'm thinking about why software should belong to everyone.<br><br>
-        i work at jll as a data / ai engineer, building production ai systems — multi-agent platforms, document intelligence, evaluation frameworks. my personal projects lean toward local-first tools and indic language ai.
-      </p>
+      <h2 class="section__title">about</h2>
+      <div class="about__layout">
+        <p class="about__bio">
+          i'm sasidharan — a software engineer who believes software is ideas made real.
+          i care about building things that are fast, clear, and open.
+          when i'm not writing code, i'm thinking about why software should belong to everyone.<br><br>
+          i work at jll as a data / ai engineer, building production ai systems — multi-agent platforms, document intelligence, evaluation frameworks. my personal projects lean toward local-first tools and indic language ai.
+        </p>
+        <ul class="about__links">
+          <li>
+            <a class="about__link" href="https://github.com/sasidharangs" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+              <span class="about__link-name">github</span>
+              <span class="about__link-handle">sasidharangs</span>
+            </a>
+          </li>
+          <li>
+            <a class="about__link" href="https://www.linkedin.com/in/sasidharan-gs-b229a7223/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="2"/><path d="M7.5 10v7M7.5 7v.01M11.5 17v-7M11.5 13.5a3 3 0 0 1 6 0V17"/></svg>
+              <span class="about__link-name">linkedin</span>
+              <span class="about__link-handle">sasidharan-gs</span>
+            </a>
+          </li>
+          <li>
+            <a class="about__link" href="mailto:sasidharangs.701@gmail.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+              <span class="about__link-name">email</span>
+              <span class="about__link-handle">sasidharangs.701@gmail.com</span>
+            </a>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <section id="projects">
-      <span class="section__label">projects</span>
+      <h2 class="section__title">projects</h2>
       <div class="projects__grid">
-        <div class="project-card">
+        <div class="project-card mt-wash">
           <div class="project-card__name">2brn — second brain</div>
           <div class="project-card__desc">local-first app that captures your screen, infers what you're doing via ai, and lets you chat with your day.</div>
           <div class="project-card__tags">
@@ -90,7 +111,7 @@
             <a href="https://github.com/SasidharanGS/2brn">github</a>
           </div>
         </div>
-        <div class="project-card">
+        <div class="project-card mt-wash">
           <div class="project-card__name">2brn-mobile</div>
           <div class="project-card__desc">react native companion for 2brn — capture notes and chat with your second brain from your phone, over your lan.</div>
           <div class="project-card__tags">
@@ -102,7 +123,7 @@
             <a href="https://github.com/SasidharanGS/2brn-mobile">github</a>
           </div>
         </div>
-        <div class="project-card">
+        <div class="project-card mt-wash">
           <div class="project-card__name">indic-eval</div>
           <div class="project-card__desc">evaluation harness for sarvam ai's indic language apis — custom deepeval metrics for llm-wer, intent, and entity score.</div>
           <div class="project-card__tags">
@@ -116,7 +137,7 @@
             <a href="https://github.com/SasidharanGS/indic-eval">github</a>
           </div>
         </div>
-        <div class="project-card">
+        <div class="project-card mt-wash">
           <div class="project-card__name">opencode-personal-agent</div>
           <div class="project-card__desc">opencode plugin that gives your ai coding sessions persistent memory, background reflection, and cross-session skill growth.</div>
           <div class="project-card__tags">
@@ -128,7 +149,7 @@
             <a href="https://github.com/SasidharanGS/opencode-personal-agent">github</a>
           </div>
         </div>
-        <div class="project-card">
+        <div class="project-card mt-wash">
           <div class="project-card__name">smart energy management — iot</div>
           <div class="project-card__desc">iot energy-monitoring project — embedded sensing in C/C++ with python and jupyter notebooks for analysis.</div>
           <div class="project-card__tags">
@@ -141,7 +162,7 @@
             <a href="https://github.com/SasidharanGS/SmartEnergyManagement-IOT">github</a>
           </div>
         </div>
-        <div class="project-card">
+        <div class="project-card mt-wash">
           <div class="project-card__name">autohotkey config</div>
           <div class="project-card__desc">autohotkey shortcuts and virtual-desktop management for windows productivity.</div>
           <div class="project-card__tags">
@@ -156,7 +177,7 @@
     </section>
 
     <section id="experience">
-      <span class="section__label">experience</span>
+      <h2 class="section__title">experience</h2>
       <div class="experience__list">
           <div class="exp-item">
             <div>
@@ -171,15 +192,6 @@
             <div class="exp-item__dates">aug 2024 — present</div>
           </div>
         </div>
-    </section>
-
-    <section id="contact">
-      <span class="section__label">contact</span>
-      <div class="contact__links">
-        <a class="contact__link" href="https://github.com/sasidharangs">github</a>
-        <a class="contact__link" href="https://www.linkedin.com/in/sasidharan-gs-b229a7223/">linkedin</a>
-        <a class="contact__link" href="mailto:sasidharangs.701@gmail.com">email</a>
-      </div>
     </section>
   </main>
 

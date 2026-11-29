@@ -5,7 +5,8 @@
    One drop-in stylesheet: the typeface, the tokens (light + dark + system),
    a base reset, and the full component layer as framework-agnostic classes.
    Two colors + one muted accent. Inter 300/400 only. Square (one 3px radius).
-   No shadows, no gradients, no rgba overlays, no blur. Whitespace is structural.
+   No shadows, no rgba overlays, no blur. No gradients — except the one hover
+   wash on cards (see .mt-wash). Whitespace is structural.
 
    Distilled from the "sasidharan gs" system. Portable & renamable: every class
    is prefixed `mt-`; every value is a custom property. Theme via
@@ -72,6 +73,7 @@
   --text-xl: 1.05rem;
   --text-2xl: 1.4rem;
   --text-display: clamp(1.6rem, 4vw, 2.9rem);
+  --text-heading: clamp(1.5rem, 2.6vw, 2.1rem); /* section headings */
 
   --tracking-tight: -0.02em;   /* large display */
   --tracking-name: 0.02em;
@@ -89,13 +91,20 @@
 
   --measure: 560px;            /* prose reading width — never full-width text */
 
-  /* Spacing — a 5-step scale. 8rem section padding is the signature; never
-     reduce it on desktop. Whitespace is active, not empty. */
+  /* Spacing — a 5-step scale, plus the section rhythm. Section padding is
+     --space-section (5.6rem = 8rem less 30%): generous, but it doesn't let the
+     page drift apart. Whitespace is active, not empty. */
   --space-xs: 0.5rem;   /*   8px */
   --space-sm: 1rem;     /*  16px */
   --space-md: 2rem;     /*  32px */
   --space-lg: 4rem;     /*  64px */
-  --space-xl: 8rem;     /* 128px — section rhythm (signature) */
+  --space-xl: 8rem;     /* 128px */
+  --space-section: 5.6rem;         /* ~90px — section rhythm (signature) */
+  --space-section-compact: 2.8rem; /* ~45px — section rhythm ≤640 */
+
+  /* Hover wash — the one permitted gradient. A tint that fades from the top of
+     a card to nothing, so no rectangular edge ever shows. */
+  --wash-strength: 9%;
 
   /* Structure */
   --border-width: 1px;
@@ -157,6 +166,7 @@ button { font-family: inherit; font-weight: inherit; color: inherit; background:
    ============================================================================= */
 .mt-display { font-size: var(--text-display); font-weight: var(--weight-light); letter-spacing: var(--tracking-tight); line-height: var(--leading-tight); margin: 0; }
 .mt-title   { font-size: var(--text-2xl); font-weight: var(--weight-regular); letter-spacing: var(--tracking-name); line-height: var(--leading-tight); margin: 0; }
+.mt-heading { font-size: var(--text-heading); font-weight: var(--weight-light); letter-spacing: var(--tracking-tight); line-height: var(--leading-tight); color: var(--fg); margin: 0; }
 .mt-label   { font-size: var(--text-2xs); font-weight: var(--weight-light); letter-spacing: var(--tracking-label); color: var(--muted); margin: 0; }
 .mt-eyebrow { font-size: var(--text-2xs); font-weight: var(--weight-light); letter-spacing: var(--tracking-wide); color: var(--muted); margin: 0; }
 .mt-prose   { font-size: var(--text-lg); font-weight: var(--weight-light); line-height: var(--leading-loose); color: var(--fg); max-width: var(--measure); }
@@ -171,7 +181,7 @@ button { font-family: inherit; font-weight: inherit; color: inherit; background:
    RULES & LAYOUT
    ============================================================================= */
 .mt-rule { border: 0; border-top: var(--border-width) solid var(--rule); margin: 0; }
-.mt-section { padding-block: var(--space-xl); }                  /* the signature rhythm */
+.mt-section { padding-block: var(--space-section); }             /* the signature rhythm */
 .mt-stack > * + * { margin-top: var(--space-md); }
 .mt-row { display: flex; align-items: center; gap: var(--space-sm); }
 .mt-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
@@ -215,6 +225,23 @@ button { font-family: inherit; font-weight: inherit; color: inherit; background:
    CARDS — no background, no shadow, no radius. The structure IS the card.
    ============================================================================= */
 .mt-card { border: var(--border-width) solid var(--rule); padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-md); }
+
+/* Hover wash — the ONE permitted gradient (hover/focus feedback on a card).
+   A tint fades from the top of the card to nothing and is masked out at both
+   sides, so the card never shows as a hard rectangle. It bleeds --space-sm past
+   each side so the text keeps its alignment. Fades in on opacity. If the card
+   has a top hairline, that hairline turns accent too — the wash grows out of it. */
+.mt-wash { --wash-tint: var(--accent); position: relative; isolation: isolate; transition: border-color 0.2s ease; }
+.mt-wash:hover, .mt-wash:focus-within { border-top-color: var(--accent); }
+.mt-wash::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: 0 calc(-1 * var(--space-sm));
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--wash-tint) var(--wash-strength), transparent), transparent 85%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.mt-wash:hover::before, .mt-wash:focus-within::before { opacity: 1; }
 .mt-card--rule { border: 0; border-top: var(--border-width) solid var(--rule); padding: var(--space-md) 0 0; }   /* the "card" is just a top hairline */
 
 /* =============================================================================
@@ -324,6 +351,6 @@ button { font-family: inherit; font-weight: inherit; color: inherit; background:
 @media (max-width: 640px) {
   .mt-desktop-only { display: none !important; }
   .mt-mobile-only  { display: revert !important; }
-  .mt-section { padding-block: var(--space-lg); }   /* the only place the 8rem rhythm relaxes */
+  .mt-section { padding-block: var(--space-section-compact); }   /* the only place the rhythm relaxes */
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
