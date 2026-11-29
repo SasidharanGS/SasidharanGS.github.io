@@ -100,13 +100,23 @@ body {
 .theme-toggle button.active { color: var(--accent); }
 
 /* ---- Hero ------------------------------------------------------------------ */
-#hero { padding: var(--space-xl) 0; }
+#hero { padding: var(--space-section) 0; }
 .hero__text { display: block; line-height: 1; font-weight: inherit; }
 
 /* ---- Sections -------------------------------------------------------------- */
-section { padding: var(--space-xl) 0; }
+section { padding: var(--space-section) 0; }
 /* accent on the lines that divide the major sections (the "important things") */
 section + section { border-top: var(--border-width) solid var(--accent); }
+
+/* section heading — the mt-heading treatment: large, light, fg, lowercase */
+.section__title {
+  margin: 0 0 var(--space-md);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  color: var(--fg);
+}
 
 .section__label {
   display: block;
@@ -117,13 +127,76 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   margin-bottom: var(--space-lg);
 }
 
-/* ---- About ----------------------------------------------------------------- */
+/* ---- About: bio (left) / links (right) ------------------------------------- */
+.about__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: center;
+}
+
 .about__bio {
   max-width: var(--measure);
   font-size: var(--text-xl);
   font-weight: var(--weight-light);
   line-height: var(--leading-relaxed);
   color: var(--fg);
+}
+
+/* the links — a quiet hairline partition, then thin-line icons + handles */
+.about__links {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-lg);
+  border-left: var(--border-width) solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.about__link {
+  display: grid;
+  grid-template-columns: 20px auto;
+  column-gap: var(--space-sm);
+  align-items: center;
+  width: fit-content;
+  color: var(--muted);
+  transition: var(--transition);
+}
+.about__link svg {
+  grid-row: span 2;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.about__link-name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-name);
+  color: var(--fg);
+}
+.about__link-handle {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+/* hover/focus: the icon picks up the accent — the link's "active" cue */
+.about__link:hover,
+.about__link:focus-visible { color: var(--accent); }
+
+@media (max-width: 1024px) {
+  .about__layout { grid-template-columns: 1fr; gap: var(--space-md); }
+  .about__links {
+    padding: var(--space-md) 0 0;
+    border-left: 0;
+    border-top: var(--border-width) solid var(--rule);
+  }
 }
 
 /* ---- Projects -------------------------------------------------------------- */
@@ -215,17 +288,6 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   line-height: var(--leading-snug);
   color: var(--muted);
 }
-
-/* ---- Contact --------------------------------------------------------------- */
-.contact__links { display: flex; flex-direction: column; gap: var(--space-sm); }
-.contact__link {
-  font-size: var(--text-base);
-  font-weight: var(--weight-light);
-  letter-spacing: var(--tracking-wide);
-  color: var(--muted);
-  transition: var(--transition);
-}
-.contact__link:hover { color: var(--fg); }
 
 /* ---- Blog: daily (left) / weekly (right) layout ---------------------------- */
 .blog__layout {
@@ -375,7 +437,7 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   body { grid-template-columns: 1fr; }
   .sidebar { display: none; }
   .main { grid-column: 1; padding: var(--space-md) var(--space-sm) 0; }
-  #hero { padding: var(--space-lg) 0; }
+  #hero { padding: var(--space-section-compact) 0; }
 
   .mobile-nav {
     position: sticky;
