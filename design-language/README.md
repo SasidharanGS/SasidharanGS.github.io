@@ -165,8 +165,9 @@ A 5-step scale: **8 / 16 / 32 / 64 / 128px** (`--space-xs…xl`).
   why mobile sheets are *opaque* with a *transparent* tap-catcher, not a dimming
   scrim.)
   - **The one exception: the card hover wash (`.mt-wash`).** On hover/focus a
-    card may show a faint tint that fades from its top edge to nothing and is
-    masked out at both sides, so no rectangle ever shows. It's tokenised
+    card's top hairline turns accent and a faint accent tint fades down from it
+    to nothing, masked out at both sides, so no rectangle ever shows. Because it
+    marks the hovered/focused card, the accent stays functional. It's tokenised
     (`--wash-strength`, mixed with `color-mix`, never `rgba()`), is feedback
     only, and never sits on a card at rest.
 - **Motion is almost nothing.** Exactly three kinds: (1) `color 0.2s ease` on
