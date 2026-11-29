@@ -1,6 +1,6 @@
 /* morph.js — the signature glyph animation. One engine, two instances:
    the hero sentence, and a small "thanks for visiting." echo in the footer
-   (sized to 20% of the hero's height). */
+   (sized to 16% of the hero's height). */
 (function () {
   var CHARS        = 'abcdefghijklmnopqrstuvwxyz.,!?;:';
   var ACCENT_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -320,10 +320,10 @@
     sentence:    'thanks for VISITING.',
     accentWords: ['VISITING'],
     redRatio:    1 / 2,
-    // one line at 20% of the hero's height; single subcell so glyphs stay legible
+    // one line at 16% of the hero's height; single subcell so glyphs stay legible
     fit: function(width, charCount) {
       var heroH = heroCanvas ? heroCanvas.height : 220;
-      var cell  = Math.max(3, Math.round(heroH * 0.2 / 7));
+      var cell  = Math.max(3, Math.round(heroH * 0.16 / 7));
       while (cell > 2 && charCount * (5 * cell + Math.max(1, Math.round(GAP * cell / CELL))) > width) cell--;
       return { cell: cell, sc: 1 };
     }
