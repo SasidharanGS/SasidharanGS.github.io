@@ -100,6 +100,16 @@ body {
 .theme-toggle button.active { color: var(--accent); }
 
 /* ---- Hero ------------------------------------------------------------------ */
+/* resting opacity of the plain glyphs in the morph animation (js/morph.js).
+   Near-black at 40% washes out on the off-white ground, so light mode uses
+   60%; on the dark ground 40% already reads well. Mirrors minimal_text's
+   theme selectors. */
+:root { --morph-rest-alpha: 0.6; }
+:root[data-theme="dark"] { --morph-rest-alpha: 0.4; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --morph-rest-alpha: 0.4; }
+}
+
 #hero { padding: var(--space-section) 0; }
 .hero__text { display: block; line-height: 1; font-weight: inherit; }
 
