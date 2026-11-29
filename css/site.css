@@ -424,12 +424,12 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   padding: var(--space-section) 0 var(--space-md);
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-md);
 }
 .footer__morph { line-height: 1; }
 .footer__meta {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: baseline;
   gap: var(--space-sm);
   font-size: var(--text-2xs);
