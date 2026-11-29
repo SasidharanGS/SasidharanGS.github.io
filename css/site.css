@@ -331,6 +331,29 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   .timeline__dates { grid-row: 1; }
 }
 
+/* ---- Footer: a small echo of the hero animation + a quiet sign-off --------- */
+.site-footer {
+  border-top: var(--border-width) solid var(--accent);
+  padding: var(--space-section) 0 var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+.footer__morph { line-height: 1; }
+.footer__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted);
+}
+.footer__meta a { color: var(--muted); transition: var(--transition); }
+.footer__meta a:hover,
+.footer__meta a:focus-visible { color: var(--accent); }
+
 /* ---- Blog: daily (left) / weekly (right) layout ---------------------------- */
 .blog__layout {
   display: grid;

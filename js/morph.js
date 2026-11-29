@@ -1,8 +1,10 @@
+/* morph.js — the signature glyph animation. One engine, two instances:
+   the hero sentence, and a small "thanks for visiting." echo in the footer
+   (sized to 20% of the hero's height). */
 (function () {
-  var SENTENCE     = 'software is IDEAS.\nideas should be FREE,\nfor a BETTER world.';
   var CHARS        = 'abcdefghijklmnopqrstuvwxyz.,!?;:';
   var ACCENT_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  var ACCENT_WORDS = ['IDEAS', 'FREE', 'BETTER'];
+  var REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var CELL               = 11;
   var SUBCELLS           = 2;
@@ -72,8 +74,16 @@
     ' ': [0b00000,0b00000,0b00000,0b00000,0b00000,0b00000,0b00000]
   };
 
-  var container = document.querySelector('.hero__text');
-  if (!container) return;
+  /* options:
+       sentence     text; '\n' splits lines; ACCENT_WORDS are written in capitals
+       accentWords  words drawn in accent glyphs
+       redRatio     share of accent cells that are red at any instant
+       fit(width)   optional: returns { cell, sc } for a container width; the
+                    default packs the longest line into the width (hero). */
+  function createMorph(container, opts) {
+  var SENTENCE     = opts.sentence;
+  var ACCENT_WORDS = opts.accentWords;
+  var RED_RATIO    = opts.redRatio;
   container.innerHTML = '';
 
   var canvas = document.createElement('canvas');
@@ -113,10 +123,15 @@
     var containerWidth = container.getBoundingClientRect().width || 600;
 
     var cell = CELL, sc = SUBCELLS;
-    outer: for (sc = SUBCELLS; sc >= 1; sc--) {
-      for (cell = CELL; cell >= 2; cell--) {
-        var g = Math.max(1, Math.round(GAP * cell / CELL));
-        if (charCount * (5 * sc * cell + g) - g <= containerWidth) break outer;
+    if (opts.fit) {
+      var f = opts.fit(containerWidth, charCount);
+      cell = f.cell; sc = f.sc;
+    } else {
+      outer: for (sc = SUBCELLS; sc >= 1; sc--) {
+        for (cell = CELL; cell >= 2; cell--) {
+          var g = Math.max(1, Math.round(GAP * cell / CELL));
+          if (charCount * (5 * sc * cell + g) - g <= containerWidth) break outer;
+        }
       }
     }
 
@@ -150,7 +165,7 @@
       for (var ci = 0; ci < line.length; ci++) {
         var bitmap   = FONT[line[ci]] || FONT[' '];
         var isAccent = !!accent[ci];
-        var isRed    = isAccent && Math.random() < (1 / 3);   // only ~1/3 of the capital letters are red
+        var isRed    = isAccent && Math.random() < RED_RATIO;   // only a share of the capital letters are red
         for (var row = 0; row < 7; row++) {
           var bits = bitmap[row];
           for (var col = 0; col < 5; col++) {
@@ -175,7 +190,9 @@
       lineY += letterH + lineGap;
     });
 
-    for (var i = 0; i < cells.length; i++) scheduleCell(cells[i]);
+    generation++;
+    if (!REDUCED_MOTION) for (var i = 0; i < cells.length; i++) scheduleCell(cells[i], generation);
+    if (REDUCED_MOTION) requestAnimationFrame(draw);   // one static frame
   }
 
   function computeAlpha(cell, mx, my, r) {
@@ -203,12 +220,24 @@
       var cell = cells[i];
       var a = computeAlpha(cell, mx, my, r);
       if (ctx.globalAlpha !== a) ctx.globalAlpha = a;
-      var color = cell.red ? accent : fg;             // ~1/3 of the capital letters in the accent
+      var color = cell.red ? accent : fg;             // a share of the capital letters in the accent
       if (color !== lastColor) { ctx.fillStyle = color; lastColor = color; }
       ctx.fillText(cell.current, cell.x, cell.y);
     }
     ctx.globalAlpha = 1;
-    requestAnimationFrame(draw);
+    if (!REDUCED_MOTION && visible) requestAnimationFrame(draw);
+    else running = false;
+  }
+
+  // only animate while on screen
+  var visible = true, running = true;
+  function start() { if (!running && visible) { running = true; requestAnimationFrame(draw); } }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(entries) {
+      visible = entries[0].isIntersecting;
+      cachedRect = null;
+      start();
+    }).observe(canvas);
   }
 
   function updateFrozen() {
@@ -225,12 +254,14 @@
     }
   }
 
-  function scheduleCell(cell) {
+  var generation = 0;   // bumped on rebuild so old timers stop
+  function scheduleCell(cell, gen) {
     setTimeout(function tick() {
+      if (gen !== generation) return;
       cell.current = cell.accent ? randAccentChar() : randChar();
       // red twinkle: on each flicker tick, re-roll whether this capital cell is
-      // red — keeps ~1/3 of the constituent cells red at any instant.
-      if (cell.accent) cell.red = Math.random() < (1 / 3);
+      // red — keeps RED_RATIO of the constituent cells red at any instant.
+      if (cell.accent) cell.red = Math.random() < RED_RATIO;
       setTimeout(tick, (cell.accent || cell.frozen) ? ACCENT_FLICKER_RATE : FLICKER_RATE);
     }, Math.random() * FLICKER_RATE);
   }
@@ -244,6 +275,8 @@
       buildCells();
     }, 150);
   }
+
+  function repaint() { if (REDUCED_MOTION) requestAnimationFrame(draw); }
 
   buildCells();
   draw();
@@ -260,11 +293,39 @@
     updateFrozen();
   });
 
+  // the canvas moves when the page scrolls — re-measure it
+  window.addEventListener('scroll', function() { cachedRect = null; updateFrozen(); }, { passive: true });
+
   window.addEventListener('resize', onResize);
 
-  new MutationObserver(function() { cachedFg = ''; cachedAccent = ''; })
+  new MutationObserver(function() { cachedFg = ''; cachedAccent = ''; repaint(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   window.matchMedia('(prefers-color-scheme: dark)')
-    .addEventListener('change', function() { cachedFg = ''; cachedAccent = ''; });
+    .addEventListener('change', function() { cachedFg = ''; cachedAccent = ''; repaint(); });
+
+  return canvas;
+  }
+
+  // ---- instances -------------------------------------------------------------
+  var heroEl = document.querySelector('.hero__text');
+  var heroCanvas = heroEl && createMorph(heroEl, {
+    sentence:    'software is IDEAS.\nideas should be FREE,\nfor a BETTER world.',
+    accentWords: ['IDEAS', 'FREE', 'BETTER'],
+    redRatio:    1 / 3
+  });
+
+  var footEl = document.querySelector('.footer__morph');
+  if (footEl) createMorph(footEl, {
+    sentence:    'thanks for VISITING.',
+    accentWords: ['VISITING'],
+    redRatio:    1 / 2,
+    // one line at 20% of the hero's height; single subcell so glyphs stay legible
+    fit: function(width, charCount) {
+      var heroH = heroCanvas ? heroCanvas.height : 220;
+      var cell  = Math.max(3, Math.round(heroH * 0.2 / 7));
+      while (cell > 2 && charCount * (5 * cell + Math.max(1, Math.round(GAP * cell / CELL))) > width) cell--;
+      return { cell: cell, sc: 1 };
+    }
+  });
 })();
