@@ -206,10 +206,16 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   gap: var(--space-md);
 }
 
+/* the whole card is the link; it keeps its text colours (not the muted link
+   colour) and the hover/focus wash is the click cue */
 .project-card {
+  display: block;
   padding: var(--space-md) 0;
   border-top: var(--border-width) solid var(--rule);
+  color: var(--fg);
 }
+.project-card:hover { color: var(--fg); }
+.project-card:focus-visible { outline: none; }
 
 .project-card__name {
   margin-bottom: var(--space-xs);
@@ -230,19 +236,10 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
-  margin-bottom: var(--space-sm);
 }
 /* tags read in the foreground colour, not faded grey */
 .project-card__tags .mt-pill { color: var(--fg); }
 
-.project-card__links {
-  display: flex;
-  gap: var(--space-md);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-wider);
-  color: var(--muted);
-}
-.project-card__links a:hover { color: var(--fg); }
 
 /* ---- Experience: two-lane timeline -------------------------------------------
    A horizontal month axis (2020 → now). Above it, the "world" lane: computing
