@@ -100,7 +100,7 @@
   --space-lg: 4rem;     /*  64px */
   --space-xl: 8rem;     /* 128px */
   --space-section: 5.6rem;         /* ~90px — section rhythm (signature) */
-  --space-section-compact: 2.8rem; /* ~45px — section rhythm ≤640 */
+  --space-section-compact: 3.5rem; /* ~56px — section rhythm ≤640 (phones) */
 
   /* Hover wash — the one permitted gradient. A tint that fades from the top of
      a card to nothing, so no rectangular edge ever shows. */
@@ -352,5 +352,7 @@ button { font-family: inherit; font-weight: inherit; color: inherit; background:
   .mt-desktop-only { display: none !important; }
   .mt-mobile-only  { display: revert !important; }
   .mt-section { padding-block: var(--space-section-compact); }   /* the only place the rhythm relaxes */
+  /* phones: the smallest size rises to ~11.5px so dates, tags and labels stay readable */
+  :root, :root[data-theme="light"], :root[data-theme="dark"] { --text-2xs: 0.72rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

@@ -755,7 +755,16 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   body { grid-template-columns: 1fr; }
   .sidebar { display: none; }
   .main { grid-column: 1; padding: var(--space-md) var(--space-sm) 0; }
+  /* phone rhythm: ~35% tighter than desktop (minimal_text §6) */
+  section,
   #hero { padding: var(--space-section-compact) 0; }
+  .site-footer { padding-top: var(--space-section-compact); gap: var(--space-sm); }
+  .section__title { margin-bottom: 1.25rem; }
+  .section__label { margin-bottom: var(--space-md); }
+  .projects__grid { gap: var(--space-xs); }
+  .project-card { padding: 1.25rem 0; }
+  .blog-entry { row-gap: var(--space-xs); padding: 1.25rem 0; }
+  .post__header { padding-bottom: var(--space-md); margin-bottom: var(--space-md); }
 
   .mobile-nav {
     position: sticky;
