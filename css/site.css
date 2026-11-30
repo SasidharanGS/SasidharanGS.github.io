@@ -259,7 +259,8 @@ section + section { border-top: var(--border-width) solid var(--accent); }
    keeps --now and --total current. Only "now" and the current role are accent.
    ≤ 900px of room: the canvas keeps its width and scrolls sideways. */
 .timeline {
-  --row-h: 26px;
+  --row-h: 28px;
+  --pin-lift: 32px;          /* first label row's height above the axis */
   --me-row-h: 72px;
   overflow-x: auto;
   padding-bottom: var(--space-sm);
@@ -274,11 +275,11 @@ section + section { border-top: var(--border-width) solid var(--accent); }
 .timeline__now   { --at: var(--now); }
 
 /* world lane — pins */
-.timeline__world { position: relative; height: calc(var(--rows) * var(--row-h) + 1.25rem); }
+.timeline__world { position: relative; height: calc(var(--pin-lift) + (var(--rows) - 1) * var(--row-h) + 1.5rem); }
 .timeline__pin {
   position: absolute;
   bottom: 0;
-  height: calc(14px + var(--row) * var(--row-h));
+  height: calc(var(--pin-lift) + var(--row) * var(--row-h));
   width: 0;
   border-left: var(--border-width) solid var(--rule);
   padding-left: 6px;
