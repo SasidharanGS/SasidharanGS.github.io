@@ -426,6 +426,163 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   white-space: nowrap;
 }
 
+/* ---- Experience: "guess the date" game (js/timeline-game.js) ---------------
+   An opt-in toy inside #experience. "play guess the date" dissolves the
+   computing-milestone pins; their names float in a sky above the chart; the
+   visitor drags them back onto the axis, then they slide to the truth and an
+   accuracy score shows top right. The visitor's own lane is never touched.
+   All motion here only runs after the visitor presses play (README §7). */
+#experience { position: relative; }
+
+/* on the heading's row: the button centred, the accuracy readout top right */
+.tl-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--space-section);
+  height: calc(var(--text-heading) * var(--leading-tight));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;          /* the row spans the heading; only its children take clicks */
+}
+.tl-hud > * { pointer-events: auto; }
+.tl-acc {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.tl-acc[hidden] { display: none; }   /* reset hides it — display:flex would otherwise win */
+.tl-acc__num {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tl-acc__cap {
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tl-acc.is-score .tl-acc__num { font-size: calc(var(--text-heading) * 1.25); color: var(--accent); }
+
+.tl-play {
+  font: inherit;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-nav);
+  color: var(--muted);
+  border: var(--border-width) solid var(--rule);
+  padding: 7px 14px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.tl-play:hover,
+.tl-play:focus-visible { color: var(--fg); border-color: var(--fg); outline: none; }
+.tl-play[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+/* the sky the names float in — opens above the chart while playing */
+.tl-sky {
+  position: relative;
+  z-index: 3;                    /* floating names sit above the "now" marker */
+  height: 0;
+  transition: height 0.5s cubic-bezier(.2,.8,.2,1);
+}
+.timeline.is-game .tl-sky { height: 9.5rem; }
+.timeline.is-game.is-revealed .tl-sky { height: 0; }
+.tl-sky::after {                 /* a faint floor so the sky reads as a place */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  border-bottom: var(--border-width) dashed var(--rule);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.timeline.is-game .tl-sky::after { opacity: 1; }
+.timeline.is-revealed .tl-sky::after { opacity: 0; }
+
+.tl-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-snug);
+  white-space: nowrap;
+  color: var(--fg);
+  background: var(--bg);
+  border: var(--border-width) solid var(--rule);
+  padding: 6px 12px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.tl-chip:hover,
+.tl-chip:focus-visible { border-color: var(--fg); outline: none; }
+.tl-chip.is-aiming { border-color: var(--accent); color: var(--accent); }
+.tl-chip.is-dragging {
+  position: fixed;
+  z-index: 300;
+  cursor: grabbing;
+  border-color: var(--fg);
+}
+.timeline.is-game .timeline__now { pointer-events: none; }
+
+/* pins while the game runs */
+.timeline.is-game .timeline__pin {
+  transition: left 0.9s cubic-bezier(.2,.8,.2,1), height 0.45s ease, opacity 0.45s ease, color 0.2s ease;
+}
+.timeline .timeline__pin.is-gone { height: 0; opacity: 0; pointer-events: none; }
+.timeline .timeline__pin.is-guess { border-left-style: dashed; }
+.timeline .timeline__pin.is-guess::after { background: var(--bg); outline: var(--border-width) solid var(--fg); outline-offset: -1px; }
+.timeline .timeline__pin.is-flip > span:last-child { position: absolute; top: 0; right: 0; padding: 0 6px 0 4px; }
+
+/* aiming guide */
+.tl-guide {
+  position: absolute;
+  width: 0;
+  border-left: var(--border-width) dashed var(--accent);
+  pointer-events: none;
+  z-index: 5;
+}
+.tl-guide span {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--accent);
+  white-space: nowrap;
+  background: var(--bg);
+  padding-right: 4px;
+}
+
+/* instructions while playing */
+.tl-status {
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  color: var(--muted);
+}
+.tl-status:not(:empty) { margin-top: var(--space-sm); }
+
+/* phones: the timeline scrolls sideways there, so the game stays off for now */
+@media (max-width: 640px) {
+  .tl-hud, .tl-sky { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-sky, .timeline.is-game .timeline__pin { transition: none; }
+}
+
 /* ---- Footer: a small echo of the hero animation + a quiet sign-off --------- */
 .site-footer {
   border-top: var(--border-width) solid var(--accent);
