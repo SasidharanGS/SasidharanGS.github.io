@@ -177,6 +177,14 @@ A 5-step scale: **8 / 16 / 32 / 64 / 128px** (`--space-xs…xl`).
   size, with a short sign-off (e.g. a footer). Never a third instance, and never
   a different effect. **No** scroll-triggered reveals, scroll-jacking,
   bounces, slide-ins, or infinite loops. Respect `prefers-reduced-motion`.
+  - **Opt-in play is the exception.** A small game a visitor *starts
+    themselves* (a clearly labelled button) may move things while it runs:
+    labels dissolving, names drifting, pins sliding home, a score counting up.
+    It must use the system's own pieces (hairlines, square nodes, the accent
+    only for active/result cues), stop the moment it's reset, leave the page
+    exactly as it found it, and fall back to static under reduced motion.
+    Nothing moves before the visitor presses play. (The experience
+    timeline's "guess the date" is the reference.)
 - **Hover/press:** links and buttons go `--muted` → `--fg` (or `--accent`) —
   *only color animates.* No underlines, no background swaps (the card wash above
   is the only exception), no scale/press.
