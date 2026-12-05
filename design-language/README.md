@@ -187,7 +187,9 @@ A 5-step scale: **8 / 16 / 32 / 64 / 128px** (`--space-xs…xl`).
     only for active/result cues), stop the moment it's reset, leave the page
     exactly as it found it, and fall back to static under reduced motion.
     Nothing moves before the visitor presses play. (The experience
-    timeline's "guess the date" is the reference.)
+    timeline's "guess the date" is the reference. On phones it plays on a
+    time-scaled vertical axis with a sticky tray of names, the same idea
+    turned upright rather than a different game.)
 - **Hover/press:** links and buttons go `--muted` → `--fg` (or `--accent`) —
   *only color animates.* No underlines, no background swaps (the card wash above
   is the only exception), no scale/press.
