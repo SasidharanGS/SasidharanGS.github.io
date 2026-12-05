@@ -1,5 +1,5 @@
-/* timeline-game.js — "guess the date", inside the experience timeline.
-   "play guess the date" → the computing-milestone pins dissolve, their names
+/* timeline-game.js — "guess the dates", inside the experience timeline.
+   "guess the dates ▸" → the computing-milestone pins dissolve, their names
    float up into a sky above the chart and drift while idle. Drag them back onto
    the axis (or: focus one, enter, ←/→ by month — shift by year — enter to
    place). When all are placed they slide to the truth, the timeline returns to
@@ -37,7 +37,7 @@
   });
 
   // ui
-  var PLAY = 'play guess the date ▸';
+  var PLAY = 'guess the dates ▸';
   var hud = el('div', 'tl-hud');
   var acc = el('div', 'tl-acc', '<span class="tl-acc__num"></span><span class="tl-acc__cap"></span>');
   acc.hidden = true;
@@ -386,6 +386,7 @@
   var mq = window.matchMedia('(max-width: 640px)');
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  var PHONE_PLAY = 'guess the dates ▸';
   var PX = 7;                     // pixels per month on the axis
   var DAYS_PER_MONTH = 30.44, ZERO_AT = 24;
 
@@ -412,7 +413,7 @@
   // ui
   var head = sec.querySelector('.section__title');
   var hud = el('div', 'tlp-hud');
-  var btn = el('button', 'tlp-play', 'play guess the date ▸'); btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
+  var btn = el('button', 'tlp-play', PHONE_PLAY); btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
   var acc = el('div', 'tlp-acc', '<span class="tlp-acc__num"></span><span class="tlp-acc__cap"></span>'); acc.hidden = true;
   hud.appendChild(btn); hud.appendChild(acc);
   head.insertAdjacentElement('afterend', hud);
@@ -489,7 +490,7 @@
     sec.classList.remove('is-playing');
     tray.innerHTML = ''; axis.innerHTML = ''; status.textContent = '';
     acc.hidden = true; acc.classList.remove('is-score');
-    btn.textContent = 'play guess the date ▸'; btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = PHONE_PLAY; btn.setAttribute('aria-pressed', 'false');
   }
 
   /* ---- dragging, with edge auto-scroll ---- */
