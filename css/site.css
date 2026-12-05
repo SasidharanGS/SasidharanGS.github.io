@@ -427,6 +427,101 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   white-space: nowrap;
 }
 
+/* ---- Experience: vertical timeline (phones) — built by js/timeline.js -------
+   One hairline spine, newest first. The visitor's roles are hollow 9px squares
+   (the current role filled with the accent); computing milestones are small
+   5px squares with muted text, key ones in --fg. */
+.timeline-v { display: none; }
+@media (max-width: 640px) {
+  .timeline { display: none; }
+  .timeline-v {
+    display: block;
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 var(--space-md);
+  }
+  .timeline-v::before {            /* the spine */
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 0.5em;
+    bottom: 0.6em;
+    width: var(--border-width);
+    background: var(--rule);
+  }
+  .timeline-v > li { position: relative; }
+  .timeline-v > li::before {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  .timeline-v__now {
+    padding-bottom: var(--space-sm);
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-wide);
+    color: var(--accent);
+  }
+  .timeline-v__now::before {       /* a short accent tick across the spine */
+    left: calc(-1 * var(--space-md) - 2px);
+    top: 0.55em;
+    width: 13px;
+    border-top: var(--border-width) solid var(--accent);
+  }
+
+  .timeline-v__me { padding: 0 0 var(--space-md); }
+  .timeline-v__me::before {
+    left: calc(-1 * var(--space-md));
+    top: 0.3em;
+    width: 9px;
+    height: 9px;
+    border: var(--border-width) solid var(--muted);
+    background: var(--bg);
+  }
+  .timeline-v__me--current::before { background: var(--accent); border-color: var(--accent); }
+  .timeline-v__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-sm);
+  }
+  .timeline-v__role { font-size: var(--text-sm); font-weight: var(--weight-regular); }
+  .timeline-v__dates {
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-wide);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .timeline-v__me--current .timeline-v__role,
+  .timeline-v__me--current .timeline-v__dates { color: var(--accent); }
+  .timeline-v__org { margin-top: 2px; font-size: var(--text-2xs); color: var(--muted); }
+
+  .timeline-v__world {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: baseline;
+    padding: 0 0 var(--space-sm);
+    font-size: var(--text-xs);
+    color: var(--muted);
+  }
+  .timeline-v__world::before {
+    left: calc(-1 * var(--space-md) + 2px);
+    top: 0.45em;
+    width: 5px;
+    height: 5px;
+    background: var(--muted);
+  }
+  .timeline-v__world--key .timeline-v__label { color: var(--fg); }
+  .timeline-v__world--key::before { background: var(--fg); }
+  .timeline-v__when {
+    flex: none;
+    min-width: 6.4em;              /* wide enough for any 'mmm yyyy', so labels align */
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-wide);
+  }
+}
+
 /* ---- Experience: "guess the date" game (js/timeline-game.js) ---------------
    An opt-in toy inside #experience. "play guess the date" dissolves the
    computing-milestone pins; their names float in a sky above the chart; the
