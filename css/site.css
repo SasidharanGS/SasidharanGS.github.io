@@ -522,8 +522,8 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   }
 }
 
-/* ---- Experience: "guess the date" game (js/timeline-game.js) ---------------
-   An opt-in toy inside #experience. "play guess the date" dissolves the
+/* ---- Experience: "guess the dates" game (js/timeline-game.js) --------------
+   An opt-in toy inside #experience. "guess the dates ▸" dissolves the
    computing-milestone pins; their names float in a sky above the chart; the
    visitor drags them back onto the axis, then they slide to the truth and an
    accuracy score shows top right. The visitor's own lane is never touched.
@@ -679,7 +679,7 @@ section + section { border-top: var(--border-width) solid var(--accent); }
   .tl-sky, .timeline.is-game .timeline__pin { transition: none; }
 }
 
-/* ---- Experience: "guess the date" on phones (js/timeline-game.js) -----------
+/* ---- Experience: "guess the dates" on phones (js/timeline-game.js) ----------
    Only ≤640px. Play swaps the vertical list for a time-scaled vertical axis:
    roles as bars left of the spine, year ticks, placed names to the right. */
 .tlp-hud, .tlp-tray, .tlp-axis { display: none; }
