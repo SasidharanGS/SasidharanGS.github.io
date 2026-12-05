@@ -372,3 +372,225 @@
     });
   }
 })();
+
+/* ---- phones (≤640px): the same game on a time-scaled vertical axis ----------
+   Play swaps the vertical list (js/timeline.js) for a vertical axis — now at
+   the top, roles as bars left of the spine, year ticks. Names wait in a tray
+   that sticks under the top bar; drag them onto the spine (the page scrolls
+   near the screen edges). Same scoring and reset as desktop; once the answers
+   land, the timeline folds back into the normal list. */
+(function () {
+  var sec = document.getElementById('experience');
+  var tl  = sec && sec.querySelector('.timeline');
+  if (!tl) return;
+  var mq = window.matchMedia('(max-width: 640px)');
+  var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  var PX = 7;                     // pixels per month on the axis
+  var DAYS_PER_MONTH = 30.44, ZERO_AT = 24;
+
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function idx(n, p) { return parseInt(n.style.getPropertyValue(p), 10); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function label(at) { return MON[at % 12] + ' ' + (2020 + Math.floor(at / 12)); }
+  function nowAt() { var d = new Date(); return (d.getFullYear() - 2020) * 12 + d.getMonth(); }
+
+  // data from the desktop chart
+  var milestones = Array.prototype.map.call(tl.querySelectorAll('.timeline__pin'), function (p) {
+    return { at: idx(p, '--at'), key: p.classList.contains('timeline__pin--key'), text: p.querySelector('span:last-child').textContent };
+  });
+  var roles = Array.prototype.map.call(tl.querySelectorAll('.timeline__me > li'), function (li) {
+    var t = function (c) { var e = li.querySelector('.' + c); return e ? e.textContent : ''; };
+    return {
+      point: li.classList.contains('timeline__point'), open: li.classList.contains('timeline__span--open'),
+      cur: li.classList.contains('timeline__span--current'),
+      at: idx(li, '--at'), from: idx(li, '--from'), to: li.classList.contains('timeline__span--current') ? nowAt() : idx(li, '--to'),
+      role: t('timeline__role'), dates: t('timeline__dates')
+    };
+  });
+
+  // ui
+  var head = sec.querySelector('.section__title');
+  var hud = el('div', 'tlp-hud');
+  var btn = el('button', 'tlp-play', 'play guess the date ▸'); btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
+  var acc = el('div', 'tlp-acc', '<span class="tlp-acc__num"></span><span class="tlp-acc__cap"></span>'); acc.hidden = true;
+  hud.appendChild(btn); hud.appendChild(acc);
+  head.insertAdjacentElement('afterend', hud);
+  var status = el('div', 'tlp-status'); hud.insertAdjacentElement('afterend', status);
+  var tray = el('div', 'tlp-tray'); status.insertAdjacentElement('afterend', tray);
+  var axis = el('div', 'tlp-axis');
+  var list = sec.querySelector('.timeline-v');
+  (list || tl).insertAdjacentElement('afterend', axis);
+  var guide = el('div', 'tlp-guide', '<span></span>'); guide.hidden = true;
+
+  var N = nowAt(), state = 'idle', placed = [], round = 0;
+  function y(at) { return (N - at) * PX; }                       // newest at the top
+
+  function buildAxis() {
+    axis.innerHTML = '';
+    var w = axis.clientWidth || 340;
+    axis.style.setProperty('--spine', Math.round(w * 0.42) + 'px');
+    axis.style.height = (N * PX + 24) + 'px';
+    axis.appendChild(el('div', 'tlp-spine'));
+    axis.appendChild(el('div', 'tlp-now', '<span>now</span>'));
+    for (var yr = 2020; yr <= 2020 + Math.floor(N / 12); yr++) {
+      var t = el('div', 'tlp-year', '<span>' + yr + '</span>'); t.style.top = y((yr - 2020) * 12) + 'px'; axis.appendChild(t);
+    }
+    roles.forEach(function (r) {
+      var spine = 'var(--spine)';
+      var mid;
+      if (r.point) {
+        var pt = el('div', 'tlp-point'); pt.style.top = y(r.at) + 'px'; pt.style.left = 'calc(' + spine + ' - 14px)'; axis.appendChild(pt);
+        mid = r.at;
+      } else {
+        var bar = el('div', 'tlp-bar' + (r.open ? ' tlp-bar--open' : '') + (r.cur ? ' tlp-bar--current' : ''));
+        bar.style.top = y(r.to) + 'px'; bar.style.height = ((r.to - r.from + 1) * PX) + 'px';
+        bar.style.left = 'calc(' + spine + ' - ' + (r.role === 'intern' ? 22 : 14) + 'px)';
+        axis.appendChild(bar);
+        mid = (r.from + r.to) / 2;
+      }
+      var lab = el('div', 'tlp-role' + (r.cur ? ' tlp-role--current' : ''), '<b>' + r.role + '</b><small>' + r.dates + '</small>');
+      lab.style.top = y(mid) + 'px';
+      axis.appendChild(lab);
+    });
+    axis.appendChild(guide);
+  }
+
+  function inAxis(cx, cy) { var r = axis.getBoundingClientRect(); return cx >= r.left && cx <= r.right && cy >= r.top - 10 && cy <= r.bottom + 10; }
+  function monthAt(cy) { var r = axis.getBoundingClientRect(); return clamp(Math.round(N - (cy - r.top) / PX), 0, N); }
+  function showGuide(at) { guide.hidden = false; guide.style.top = y(at) + 'px'; guide.firstChild.textContent = label(at); }
+
+  /* ---- start / reset ---- */
+  btn.addEventListener('click', function () { state === 'idle' ? start() : reset(); });
+
+  function start() {
+    var r = ++round;
+    state = 'playing'; placed = [];
+    btn.textContent = 'reset ↺'; btn.setAttribute('aria-pressed', 'true');
+    acc.hidden = false; acc.classList.remove('is-score');
+    acc.firstChild.textContent = '0 / ' + milestones.length; acc.lastChild.textContent = 'placed';
+    status.textContent = 'drag each name onto the line, at the month it happened.';
+    sec.classList.add('is-playing');
+    buildAxis();
+    sec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+    tray.innerHTML = '';
+    milestones.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (m) {
+      var c = el('button', 'tlp-chip', m.text); c.type = 'button'; c._m = m;
+      c.style.setProperty('--dur', (3 + Math.random() * 1.5).toFixed(2) + 's');
+      c.style.setProperty('--delay', (-Math.random() * 3).toFixed(2) + 's');
+      bind(c, r);
+      tray.appendChild(c);
+    });
+  }
+
+  function reset() {
+    round++; state = 'idle';
+    stopScroll();
+    sec.classList.remove('is-playing');
+    tray.innerHTML = ''; axis.innerHTML = ''; status.textContent = '';
+    acc.hidden = true; acc.classList.remove('is-score');
+    btn.textContent = 'play guess the date ▸'; btn.setAttribute('aria-pressed', 'false');
+  }
+
+  /* ---- dragging, with edge auto-scroll ---- */
+  var scrollV = 0, scrollRaf = 0, lastY = 0, lastX = 0, dragging = null;
+  function edgeScroll() {
+    if (!scrollV) { scrollRaf = 0; return; }
+    window.scrollBy(0, scrollV);
+    if (dragging) dragging.move(lastX, lastY);
+    scrollRaf = requestAnimationFrame(edgeScroll);
+  }
+  function stopScroll() { scrollV = 0; cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
+
+  function bind(c, r) {
+    c.addEventListener('pointerdown', function (e) {
+      if (state !== 'playing' || r !== round || dragging) return;
+      e.preventDefault();
+      var b = c.getBoundingClientRect(), id = e.pointerId;
+      var dx = e.clientX - b.left, dy = e.clientY - b.top;
+      try { c.setPointerCapture(id); } catch (err) {}
+      var moved = false;
+      function move(x, yy) {
+        if (!moved) { moved = true; c.style.width = b.width + 'px'; c.classList.add('is-dragging'); }
+        c.style.left = (x - dx) + 'px'; c.style.top = (yy - dy) + 'px';
+        if (inAxis(x, yy)) showGuide(monthAt(yy)); else guide.hidden = true;
+      }
+      function onMove(ev) {
+        if (ev.pointerId !== id) return;
+        lastX = ev.clientX; lastY = ev.clientY;
+        move(lastX, lastY);
+        var H = window.innerHeight, edge = 70;
+        scrollV = lastY > H - edge ? Math.min(14, (lastY - (H - edge)) / 4) : lastY < edge + 60 ? -Math.min(14, (edge + 60 - lastY) / 4) : 0;
+        if (scrollV && !scrollRaf) scrollRaf = requestAnimationFrame(edgeScroll);
+      }
+      function finish(ev) {
+        if (ev && ev.pointerId !== undefined && ev.pointerId !== id) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', finish);
+        window.removeEventListener('pointercancel', cancel);
+        window.removeEventListener('blur', cancel);
+        stopScroll(); dragging = null; guide.hidden = true;
+        var x = ev && ev.clientX, yy = ev && ev.clientY;
+        if (moved && ev && ev.type === 'pointerup' && inAxis(x, yy)) { place(c, monthAt(yy)); return; }
+        c.classList.remove('is-dragging'); c.style.left = c.style.top = c.style.width = '';
+      }
+      function cancel() { finish({ type: 'cancel' }); }
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', finish);
+      window.addEventListener('pointercancel', cancel);
+      window.addEventListener('blur', cancel);
+      dragging = { move: move };
+    });
+  }
+
+  /* ---- placing + reveal ---- */
+  function place(c, at) {
+    var m = c._m; c.remove();
+    var pin = el('div', 'tlp-pin' + (m.key ? ' is-key' : ''), '<span>' + m.text + '</span>');
+    pin.style.top = y(at) + 'px';
+    pin._m = m; pin._guess = at;
+    axis.appendChild(pin);
+    placed.push(pin);
+    spread();
+    acc.firstChild.textContent = placed.length + ' / ' + milestones.length;
+    if (placed.length === milestones.length) setTimeout(reveal, 500);
+  }
+
+  // nudge labels apart vertically so they never overlap
+  function spread(useTruth) {
+    var list = placed.slice().sort(function (a, b) { return (useTruth ? a._m.at : a._guess) < (useTruth ? b._m.at : b._guess) ? 1 : -1; });
+    var last = -1e9;
+    list.forEach(function (p) {
+      var base = y(useTruth ? p._m.at : p._guess);
+      var top = Math.max(base, last + 18);
+      p.firstChild.style.transform = 'translateY(' + (top - base) + 'px)';
+      last = top;
+    });
+  }
+
+  function reveal() {
+    var r = round;
+    state = 'done';
+    status.textContent = '';
+    var sum = 0, offs = 0;
+    placed.forEach(function (p) {
+      var off = Math.abs(p._guess - p._m.at); offs += off; sum += Math.max(0, 1 - off / ZERO_AT);
+      p.classList.add('is-true'); p.style.top = y(p._m.at) + 'px';
+    });
+    spread(true);
+    var pct = Math.round(sum / placed.length * 100), days = Math.round(offs / placed.length * DAYS_PER_MONTH);
+    acc.classList.add('is-score');
+    countUp(pct, days);
+    // fold back into the normal list once the answers have landed
+    setTimeout(function () { if (r === round) { sec.classList.remove('is-playing'); axis.innerHTML = ''; } }, REDUCE ? 600 : 2400);
+  }
+
+  function countUp(pct, days) {
+    function paint(e) { acc.firstChild.textContent = Math.round(pct * e) + '%'; acc.lastChild.textContent = 'accuracy · avg ≈ ' + Math.round(days * e) + ' days off'; }
+    if (REDUCE) return paint(1);
+    var t0 = performance.now();
+    (function tick() { var k = clamp((performance.now() - t0) / 1100, 0, 1); paint(1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(tick); })();
+  }
+
+  mq.addEventListener('change', function () { if (!mq.matches && state !== 'idle') reset(); });
+})();
