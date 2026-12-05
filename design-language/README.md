@@ -122,7 +122,8 @@ contribution grids, timelines, bars, donuts, heatmaps all draw from `--ink-*`.
 - **Scale** (`rem`, so the whole system scales with the root): `--text-2xs .65`
   · `xs .7` · `sm .75` · `base .8` · `md .85` · `lg .95` · `xl 1.05` · `2xl 1.4`
   · `heading clamp(1.5rem,2.6vw,2.1rem)` · `display clamp(1.6rem,4vw,2.9rem)`.
-  Small sizes are intentional.
+  Small sizes are intentional. On phones (≤640) `--text-2xs` rises to `.72`
+  (~11.5px): below that, dates, tags and labels stop being comfortable to read.
 - **Section headings** use `.mt-heading`: a large Inter *Light* heading in `--fg`,
   lowercase, tight tracking. Prominence comes from size, not weight or colour.
   The tiny tracked `.mt-label` remains for sub-labels inside a section.
@@ -143,7 +144,9 @@ A 5-step scale: **8 / 16 / 32 / 64 / 128px** (`--space-xs…xl`).
 - **`--space-section` (5.6rem) is the signature** — vertical section rhythm
   (the original 8rem, tightened by 30% so sections don't drift apart). *Don't
   reduce it further on desktop.* `.mt-section` applies it; it relaxes to
-  `--space-section-compact` (2.8rem) only ≤640.
+  `--space-section-compact` (3.5rem) only ≤640, where it applies to every
+  section (phones read a desktop rhythm as dead scrolling). Gaps inside lists
+  and cards tighten by about the same proportion there.
 - Sections are separated by a single 1px `--rule` hairline (`.mt-rule`).
 - **Layout model:** a fixed left sidebar (`--sidebar-w`) + a `1fr` content
   column on desktop; a sticky top bar (`--topbar-h`) where needed; optional right
